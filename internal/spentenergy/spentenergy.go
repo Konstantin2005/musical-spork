@@ -1,6 +1,7 @@
 package spentenergy
 
 import (
+	"errors"
 	"time"
 )
 
@@ -13,17 +14,71 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if ok := validValue(steps, weight, height, duration); ok != nil {
+		return 0, ok
+	}
+
+	meanSpeed := MeanSpeed(steps, height, duration)
+	durationInMinutes := duration.Minutes()
+	calories := (weight * meanSpeed * durationInMinutes) / minInH
+
+	if calories <= 0 {
+		return 0, errors.New("incorrect calculations")
+	}
+
+	return calories * walkingCaloriesCoefficient, nil
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+
+	if ok := validValue(steps, weight, height, duration); ok != nil {
+		return 0, ok
+	}
+
+	meanSpeed := MeanSpeed(steps, height, duration)
+	durationInMinutes := duration.Minutes()
+
+	calories := (weight * meanSpeed * durationInMinutes) / minInH
+
+	if calories <= 0 {
+		return 0, errors.New("incorrect calculations")
+	}
+	return calories, nil
 }
 
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+	if duration.Seconds() <= 0 {
+		return 0
+	}
+	if steps <= 0 {
+		return 0
+	}
+	distance := Distance(steps, height)
+	if distance < 0 {
+		return 0
+	}
+
+	sped := distance / duration.Hours()
+	return sped
 }
 
 func Distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+
+	longStep := height * stepLengthCoefficient
+	distance := float64(steps) * longStep
+
+	return distance / mInKm
+}
+func validValue(steps int, weight, height float64, duration time.Duration) error {
+	switch {
+	case steps < 0:
+		return errors.New("steps must be greater than zero")
+	case weight < 0:
+		return errors.New("weight must be greater than zero")
+	case height < 0:
+		return errors.New("height must be greater than zero")
+	case duration.Seconds() < 0:
+		return errors.New("invalid parameters")
+	}
+	return nil
 }
