@@ -14,7 +14,7 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if ok := validValue(steps, weight, height, duration); ok != nil {
+	if ok := validate(steps, weight, height, duration); ok != nil {
 		return 0, ok
 	}
 
@@ -31,8 +31,8 @@ func WalkingSpentCalories(steps int, weight, height float64, duration time.Durat
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 
-	if ok := validValue(steps, weight, height, duration); ok != nil {
-		return 0, ok
+	if err := validate(steps, weight, height, duration); err != nil {
+		return 0, err
 	}
 
 	meanSpeed := MeanSpeed(steps, height, duration)
@@ -69,15 +69,15 @@ func Distance(steps int, height float64) float64 {
 
 	return distance / mInKm
 }
-func validValue(steps int, weight, height float64, duration time.Duration) error {
+func validate(steps int, weight, height float64, duration time.Duration) error {
 	switch {
-	case steps < 0:
+	case steps <= 0:
 		return errors.New("steps must be greater than zero")
-	case weight < 0:
+	case weight <= 0:
 		return errors.New("weight must be greater than zero")
-	case height < 0:
+	case height <= 0:
 		return errors.New("height must be greater than zero")
-	case duration.Seconds() < 0:
+	case duration.Seconds() <= 0:
 		return errors.New("invalid parameters")
 	}
 	return nil

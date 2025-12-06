@@ -42,14 +42,14 @@ func (t *Training) Parse(datastring string) (err error) {
 	t.TrainingType = array[1]
 
 	//array[2] = придолжительность аквтивности string"1h39min"
-	Duration, err := time.ParseDuration(array[2])
+	duration, err := time.ParseDuration(array[2])
 	if err != nil {
 		return errors.New("error parsing training data")
 	}
-	if Duration.Seconds() <= 0 {
+	if duration.Seconds() <= 0 {
 		return errors.New("duration is negative")
 	}
-	t.Duration = Duration
+	t.Duration = duration
 
 	return nil
 
